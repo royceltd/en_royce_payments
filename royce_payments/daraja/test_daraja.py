@@ -15,7 +15,7 @@ from frappe.tests import IntegrationTestCase
 from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
-from royce_payments.daraja import c2b, callbacks, posting
+from royce_payments.daraja import c2b, callbacks, client, posting
 
 COMPANY = "_Test Mobile Payments KE"
 SHORTCODE = "600638"
@@ -262,3 +262,15 @@ class TestC2BVerification(IntegrationTestCase):
 		self.assertEqual(doc.status, "Needs Review")
 		self.assertTrue(doc.verified)
 		self.assertFalse(doc.payment_entry)
+
+
+class TestCallbackHost(IntegrationTestCase):
+	def test_callback_host_overrides_the_site_for_a_private_erp(self):
+		saved = frappe.local.conf.get("royce_payments_callback_host")
+		try:
+			frappe.local.conf.royce_payments_callback_host = "https://portal.example.ac.ke/"
+			self.assertEqual(client.site_url(), "https://portal.example.ac.ke")
+			frappe.local.conf.royce_payments_callback_host = None
+			self.assertNotEqual(client.site_url(), "https://portal.example.ac.ke")
+		finally:
+			frappe.local.conf.royce_payments_callback_host = saved

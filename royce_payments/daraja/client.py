@@ -16,8 +16,14 @@ def token_hash(token: str) -> str:
 
 
 def site_url() -> str:
-	"""This site's public https origin. Derived from the site, never a hardcoded domain."""
-	host = (frappe.conf.get("host_name") or frappe.local.site).rstrip("/")
+	"""This site's public https origin. Derived from the site, never a hardcoded domain.
+
+	Site config `royce_payments_callback_host` overrides it when Safaricom must call a different
+	public address: an ERP with no public route (Royce ERP behind its portal), where the portal
+	relays the callback to this site over the private link."""
+	host = (
+		frappe.conf.get("royce_payments_callback_host") or frappe.conf.get("host_name") or frappe.local.site
+	).rstrip("/")
 	host = host.removeprefix("http://").removeprefix("https://")
 	return f"https://{host}"
 
